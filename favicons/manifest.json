@@ -1,0 +1,31 @@
+{
+    "id": "../",
+    "name": "ExamFlow - Daily Study Planner",
+    "short_name": "ExamFlow",
+    "description": "Daily study planner for UPSC and competitive exam preparation.",
+    "start_url": "../",
+    "scope": "../",
+    "icons": [
+        {
+            "src": "./android-chrome-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "./android-chrome-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "./android-chrome-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ],
+    "theme_color": "#090b10",
+    "background_color": "#090b10",
+    "display": "standalone",
+    "orientation": "portrait-primary"
+}

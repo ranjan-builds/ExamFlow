@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090b10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ExamFlow" />
+  <link rel="manifest" href="./favicons/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./favicons/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicons/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./favicons/apple-touch-icon.png" />
+  <meta name="msapplication-TileColor" content="#090b10" />
+  <meta name="msapplication-config" content="./favicons/browserconfig.xml" />
+  <title>ExamFlow - Daily Study Planner</title>
+  <style>
+    :root {
+      --bg: #090b10;
+      --panel: #101318;
+      --panel-2: #151820;
+      --line: #242933;
+      --text: #edf2ff;
+      --muted: #98a4bd;
+      --blue: #7187ff;
+      --blue-2: #95a4ff;
+      --green: #56d79b;
+      --yellow: #f6c85f;
+      --orange: #ff9e64;
+      --purple: #b89cff;
+      --red: #ff7b91;
+      --radius: 18px;
+      --shadow: 0 8px 20px rgba(0, 0, 0, .18);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    .app-shell {
+      width: min(1460px, calc(100% - 32px));
+      margin: 20px auto;
+      display: grid;
+      grid-template-columns: 250px minmax(420px, 1fr) 320px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar, .notes-panel { position: sticky; top: 20px; }
+    .sidebar { padding: 18px; }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: var(--blue);
+      box-shadow: none;
+    }
+
+    .brand-name { font-size: 17px; font-weight: 800; letter-spacing: -.3px; }
+    .brand-subtitle { color: var(--muted); font-size: 11px; margin-top: 1px; }
+
+    .mini-profile {
+      display: grid;
+      grid-template-columns: 48px 1fr;
+      gap: 10px;
+      align-items: center;
+      padding: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      margin-bottom: 18px;
+    }
+
+    .progress-ring {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      border: 4px solid #273149;
+      background: var(--panel-2);
+    }
+
+    .progress-ring::before {
+      content: "";
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--panel-2);
+      grid-area: 1 / 1;
+    }
+    .ring-label { grid-area: 1 / 1; z-index: 1; font-size: 11px; font-weight: 800; }
+    .profile-title { font-size: 12px; color: var(--muted); }
+    .profile-value { font-size: 14px; font-weight: 800; margin-top: 3px; }
+    .exam-target {
+      margin-bottom: 18px;
+      padding: 13px;
+      border: 1px solid rgba(246, 200, 95, .20);
+      border-radius: 14px;
+      background: #151820;
+    }
+    .exam-target-label {
+      color: var(--yellow);
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+    }
+    .exam-target-date {
+      margin-top: 4px;
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .exam-countdown {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-top: 10px;
+    }
+    .exam-count {
+      border-radius: 10px;
+      background: rgba(11, 16, 32, .55);
+      border: 1px solid rgba(246, 200, 95, .10);
+      padding: 8px 5px;
+      text-align: center;
+    }
+    .exam-count strong { display: block; font-size: 18px; color: var(--text); }
+    .exam-count span { color: var(--muted); font-size: 9px; text-transform: uppercase; }
+
+    .calendar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 6px 0 10px;
+    }
+    .calendar-head strong { font-size: 13px; }
+    .calendar-nav { display: flex; gap: 6px; }
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--muted);
+      background: transparent;
+      display: grid;
+      place-items: center;
+    }
+    .icon-btn:hover { color: var(--text); border-color: #4a5876; }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 3px;
+    }
+    .calendar-weekday {
+      text-align: center;
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 700;
+      padding: 4px 0;
+    }
+    .calendar-day {
+      aspect-ratio: 1;
+      min-height: 27px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 10px;
+      position: relative;
+    }
+    .calendar-day:hover { background: #1b2540; color: var(--text); }
+    .calendar-day.today { color: #fff; background: var(--blue); font-weight: 800; }
+    .calendar-day.selected:not(.today) { outline: 1px solid var(--blue-2); color: var(--text); }
+    .calendar-day.sunday { color: var(--yellow); }
+    .calendar-day.complete::after {
+      content: "";
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--green);
+      bottom: 3px;
+      left: calc(50% - 2px);
+    }
+
+    .main-panel { overflow: hidden; }
+    .topbar {
+      min-height: 84px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+    .date-kicker { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; }
+    .date-title { margin-top: 4px; font-size: 21px; font-weight: 800; letter-spacing: -.5px; }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .progress-pill {
+      min-width: 82px;
+      height: 38px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: rgba(113, 135, 255, .12);
+      color: var(--blue-2);
+      border: 1px solid rgba(113, 135, 255, .22);
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .progress-pill.complete { color: #7ee2b4; background: rgba(86, 215, 155, .11); border-color: rgba(86, 215, 155, .22); }
+
+    .revision-banner {
+      display: none;
+      margin: 14px 18px 0;
+      padding: 13px 14px;
+      border-radius: 13px;
+      background: #17171a;
+      border: 1px solid rgba(246, 200, 95, .22);
+      align-items: center;
+      gap: 11px;
+    }
+    .revision-banner.show { display: flex; }
+    .revision-icon { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: rgba(246, 200, 95, .16); color: var(--yellow); }
+    .revision-banner strong { font-size: 13px; }
+    .revision-banner p { margin: 2px 0 0; color: var(--muted); font-size: 11px; }
+
+    .pending-strip {
+      margin: 14px 18px 0;
+      min-height: 46px;
+      border: 1px solid rgba(255, 158, 100, .18);
+      background: rgba(255, 158, 100, .055);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px 8px 12px;
+    }
+    .pending-strip.done { border-color: rgba(86, 215, 155, .16); background: rgba(86, 215, 155, .055); }
+    .pending-copy { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .pending-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 10px rgba(255, 158, 100, .5); flex: none; }
+    .pending-strip.done .pending-dot { background: var(--green); box-shadow: 0 0 10px rgba(86, 215, 155, .45); }
+    #pendingText { font-size: 12px; color: #ffd8bf; }
+    .pending-strip.done #pendingText { color: #ade8cb; }
+    .review-btn {
+      border: 0;
+      border-radius: 8px;
+      color: var(--text);
+      background: #242f4b;
+      height: 30px;
+      padding: 0 9px;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px 8px;
+    }
+    .section-heading h2 { margin: 0; font-size: 13px; }
+    .section-heading span { color: var(--muted); font-size: 10px; }
+
+    .task-list { padding: 0 18px 14px; }
+    .task-item {
+      display: grid;
+      grid-template-columns: 34px 1fr auto;
+      align-items: center;
+      gap: 11px;
+      min-height: 56px;
+      margin-bottom: 7px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: #151820;
+      transition: .18s ease;
+    }
+    .task-item:hover { background: #1a1e27; border-color: #384663; transform: translateY(-1px); }
+    .task-item.completed { background: #132019; border-color: #2f5f49; }
+    .task-item.carried { border-left: 3px solid var(--orange); }
+    .task-item.revision-task { border-left: 3px solid var(--yellow); }
+
+    .task-check {
+      width: 28px;
+      height: 28px;
+      border: 1.5px solid #53627f;
+      border-radius: 9px;
+      background: transparent;
+      color: transparent;
+      display: grid;
+      place-items: center;
+      transition: .18s ease;
+    }
+    .task-check svg { width: 14px; }
+    .task-check svg path {
+      stroke-dasharray: 24;
+      stroke-dashoffset: 24;
+    }
+    .task-item.completed .task-check {
+      border-color: transparent;
+      background: #56d79b;
+      color: #fff;
+      box-shadow: none;
+    }
+    .task-item.completed .task-check svg path { stroke-dashoffset: 0; }
+    .task-item.check-animated .task-check {
+      animation: checkboxPop .48s cubic-bezier(.34, 1.56, .64, 1);
+    }
+    .task-item.check-animated .task-check svg path {
+      animation: drawTick .38s .10s cubic-bezier(.4, 0, .2, 1) forwards;
+    }
+    @keyframes checkboxPop {
+      0% { transform: scale(.72); }
+      55% { transform: scale(1.18); box-shadow: 0 0 0 7px rgba(86, 215, 155, .12); }
+      100% { transform: scale(1); }
+    }
+    @keyframes drawTick {
+      to { stroke-dashoffset: 0; }
+    }
+    .task-name { font-size: 13px; font-weight: 650; line-height: 1.35; }
+    .task-item.completed .task-name { color: var(--muted); text-decoration: line-through; }
+    .task-meta { margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .task-tag {
+      min-width: 58px;
+      text-align: center;
+      border-radius: 999px;
+      padding: 5px 7px;
+      background: rgba(113, 135, 255, .10);
+      color: var(--blue-2);
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .4px;
+    }
+    .task-tag.revision { color: var(--yellow); background: rgba(246, 200, 95, .10); }
+    .task-tag.pending { color: var(--orange); background: rgba(255, 158, 100, .10); }
+
+    .ca-section {
+      border-top: 1px solid var(--line);
+      padding: 14px 18px 18px;
+      background: var(--panel);
+    }
+    .ca-section .task-item { min-height: 48px; }
+    .ca-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .ca-grid .task-item { grid-template-columns: 28px 1fr; margin: 0; }
+    .ca-grid .task-check { width: 24px; height: 24px; }
+    .ca-grid .task-name { font-size: 11px; }
+
+    .notes-panel { overflow: hidden; }
+    .notes-head {
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .notes-head h2 { font-size: 14px; margin: 0; }
+    .saved-label { color: var(--green); font-size: 10px; opacity: 0; transition: .2s; }
+    .saved-label.show { opacity: 1; }
+    #notesArea {
+      width: 100%;
+      min-height: 410px;
+      resize: vertical;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--text);
+      padding: 16px;
+      line-height: 1.7;
+      font-size: 13px;
+    }
+    #notesArea::placeholder { color: #66728b; }
+
+    .quick-actions { padding: 12px 16px 16px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+    .quick-actions button {
+      height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 12px;
+      text-align: left;
+      padding: 0 11px;
+    }
+    .quick-actions button:hover { border-color: #4a5876; }
+
+    .reward-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(5, 9, 20, .58);
+      opacity: 0;
+      visibility: hidden;
+      transition: .25s ease;
+    }
+    .reward-overlay.show { opacity: 1; visibility: visible; }
+    .reward-card {
+      width: min(390px, 100%);
+      position: relative;
+      text-align: center;
+      border: 1px solid rgba(86, 215, 155, .32);
+      border-radius: 22px;
+      padding: 30px 24px 24px;
+      background: #101318;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, .55);
+      transform: translateY(18px) scale(.94);
+      transition: .38s cubic-bezier(.34, 1.56, .64, 1);
+    }
+    .reward-overlay.show .reward-card { transform: translateY(0) scale(1); }
+    .reward-badge {
+      width: 74px;
+      height: 74px;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: #56d79b;
+      color: #092318;
+      box-shadow: 0 12px 35px rgba(86, 215, 155, .28);
+      animation: rewardPulse 1.4s ease-in-out infinite;
+    }
+    .reward-badge svg { width: 38px; height: 38px; }
+    @keyframes rewardPulse {
+      50% { transform: scale(1.06); box-shadow: 0 12px 42px rgba(86, 215, 155, .42); }
+    }
+    .reward-card h2 { margin: 0 0 7px; font-size: 23px; }
+    .reward-card p { margin: 0 auto 18px; max-width: 300px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .reward-card button {
+      border: 0;
+      border-radius: 11px;
+      height: 42px;
+      padding: 0 20px;
+      background: var(--green);
+      color: #092318;
+      font-weight: 800;
+    }
+    .confetti {
+      position: fixed;
+      z-index: 101;
+      width: 7px;
+      height: 12px;
+      top: -20px;
+      border-radius: 2px;
+      pointer-events: none;
+      animation: confettiFall var(--fall-time, 1.8s) linear forwards;
+    }
+    @keyframes confettiFall {
+      to { transform: translate(var(--drift, 40px), 105vh) rotate(720deg); }
+    }
+
+    @media (max-width: 1120px) {
+      .app-shell { grid-template-columns: 220px minmax(420px, 1fr); }
+      .notes-panel { grid-column: 1 / -1; position: static; }
+      #notesArea { min-height: 180px; }
+    }
+
+    @media (max-width: 760px) {
+      .app-shell { width: min(100% - 20px, 620px); grid-template-columns: 1fr; margin: 10px auto; }
+      .sidebar { position: static; }
+      .mini-profile { display: none; }
+      .exam-target { margin: 0; padding: 9px 12px; }
+      .exam-target-date { display: inline-block; margin-right: 8px; }
+      .exam-countdown { display: inline-grid; grid-template-columns: repeat(2, 42px); margin: 0; vertical-align: middle; }
+      .exam-count { padding: 4px 2px; }
+      .exam-count strong { font-size: 12px; }
+      .brand { margin-bottom: 10px; }
+      .topbar { min-height: 76px; padding: 13px 14px; }
+      .date-title { font-size: 17px; }
+      .progress-pill { min-width: 68px; }
+      .revision-banner, .pending-strip { margin-left: 12px; margin-right: 12px; }
+      .section-heading { padding-left: 12px; padding-right: 12px; }
+      .task-list { padding-left: 12px; padding-right: 12px; }
+      .task-item { grid-template-columns: 34px 1fr; }
+      .task-tag { display: none; }
+      .ca-grid { grid-template-columns: 1fr; }
+      .ca-grid .task-item { grid-template-columns: 28px 1fr; }
+      .ca-section { padding-left: 12px; padding-right: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <aside class="panel sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            <path d="M9 7h7M9 11h5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">ExamFlow</div>
+          <div class="brand-subtitle">Government exam prep</div>
+        </div>
+      </div>
+
+      <div class="mini-profile">
+        <div class="progress-ring" id="progressRing"><span class="ring-label" id="ringLabel">0%</span></div>
+        <div>
+          <div class="profile-title">Today's progress</div>
+          <div class="profile-value" id="profileValue">0 of 13 done</div>
+        </div>
+      </div>
+
+      <section class="exam-target" aria-label="Exam target countdown">
+        <div class="exam-target-label">Exam target</div>
+        <div class="exam-target-date">4 April 2027</div>
+        <div class="exam-countdown">
+          <div class="exam-count"><strong id="targetMonths">0</strong><span>Months</span></div>
+          <div class="exam-count"><strong id="targetDays">0</strong><span>Days</span></div>
+        </div>
+      </section>
+
+      <section class="calendar-section" aria-label="Calendar">
+        <div class="calendar-head">
+          <strong id="calendarTitle"></strong>
+          <div class="calendar-nav">
+            <button class="icon-btn" id="prevMonth" type="button" aria-label="Previous month">&#8249;</button>
+            <button class="icon-btn" id="nextMonth" type="button" aria-label="Next month">&#8250;</button>
+          </div>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+      </section>
+    </aside>
+
+    <section class="panel main-panel" aria-label="Daily checklist">
+      <header class="topbar">
+        <div>
+          <div class="date-kicker" id="dateKicker">Daily plan</div>
+          <div class="date-title" id="dateTitle"></div>
+        </div>
+        <div class="top-actions">
+          <div class="progress-pill" id="progressPill">0 / 13</div>
+          <button class="icon-btn" id="resetBtn" type="button" title="Reset selected day" aria-label="Reset selected day">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="revision-banner" id="revisionBanner">
+        <div class="revision-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>
+          </svg>
+        </div>
+        <div>
+          <strong>Sunday revision mode</strong>
+          <p>Review weak areas, clear pendings, and finish one mixed mock.</p>
+        </div>
+      </div>
+
+      <div class="pending-strip" id="pendingStrip">
+        <div class="pending-copy">
+          <span class="pending-dot"></span>
+          <span id="pendingText">Loading checklist...</span>
+        </div>
+        <button class="review-btn" id="reviewPendingBtn" type="button">Review pending</button>
+      </div>
+
+      <div class="section-heading">
+        <h2 id="studyHeading">Study checklist</h2>
+        <span id="studyCount">0 remaining</span>
+      </div>
+      <div class="task-list" id="studyList"></div>
+
+      <section class="ca-section">
+        <div class="section-heading" style="padding:0 0 8px;">
+          <h2>Current affairs</h2>
+          <span id="caCount">0 remaining</span>
+        </div>
+        <div class="ca-grid" id="caList"></div>
+      </section>
+    </section>
+
+    <aside class="panel notes-panel">
+      <div class="notes-head">
+        <h2>Study notes</h2>
+        <span class="saved-label" id="savedLabel">Saved</span>
+      </div>
+      <textarea id="notesArea" placeholder="Write formulas, weak topics, daily plans, or questions..."></textarea>
+      <div class="quick-actions">
+        <button type="button" id="todayFocusBtn">+ Add today's top priority</button>
+        <button type="button" id="clearNotesBtn">Clear selected day's notes</button>
+      </div>
+    </aside>
+  </main>
+
+  <div class="reward-overlay" id="rewardOverlay" role="dialog" aria-modal="true" aria-labelledby="rewardTitle">
+    <div class="reward-card">
+      <div class="reward-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 6L9 17l-5-5"/>
+        </svg>
+      </div>
+      <h2 id="rewardTitle">Goal completed!</h2>
+      <p id="rewardMessage">You completed every task for today. Take a proud pause - you earned it.</p>
+      <button type="button" id="closeRewardBtn">Awesome</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const RECORDS_KEY = "examflow_records_v3";
+      const today = new Date();
+      const todayKey = dateKey(today);
+      let activeDate = new Date(today);
+      let calendarMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+      let saveTimer;
+
+      const tasks = [
+        { id: "cg-gk", name: "Complete one Chhattisgarh GK subtopic", meta: "Blue Book", tag: "GK" },
+        { id: "india-gk", name: "Complete one Indian GK topic or revision", meta: "Indian GK", tag: "GK" },
+        { id: "maths", name: "Complete today's maths practice", meta: "Concept + questions", tag: "Maths" },
+        { id: "reasoning", name: "Complete today's reasoning practice", meta: "Timed practice", tag: "Reasoning" },
+        { id: "mcqs", name: "Attempt MCQs and review every mistake", meta: "Accuracy first", tag: "MCQ" },
+        { id: "revision", name: "Revise at least one older topic", meta: "Spaced revision", tag: "Revision" },
+        { id: "plan", name: "Write tomorrow's first task", meta: "Plan the next start", tag: "Planning" }
+      ];
+      const currentAffairs = [
+        { id: "cg-ca", name: "India & Chhattisgarh highlights", meta: "News", tag: "CA" },
+        { id: "national-ca", name: "National & international news", meta: "News", tag: "CA" },
+        { id: "tech-ca", name: "Science, tech & economy updates", meta: "News", tag: "CA" }
+      ];
+      const sundayTasks = [
+        { id: "weak-revision", name: "Revise the week's weakest topics", meta: "Use mistake log", tag: "Revision", revision: true },
+        { id: "mock-test", name: "Attempt one mixed mock test", meta: "Timed full attempt", tag: "Mock", revision: true },
+        { id: "mock-review", name: "Review mock answers and update notes", meta: "Analysis is the priority", tag: "Review", revision: true }
+      ];
+
+      function dateKey(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, "0");
+        const d = String(date.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      function parseKey(key) {
+        const [y, m, d] = key.split("-").map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function shiftDate(date, days) {
+        return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+      }
+
+      function loadRecords() {
+        try { return JSON.parse(localStorage.getItem(RECORDS_KEY)) || {}; }
+        catch (_) { return {}; }
+      }
+
+      function saveRecords(records) {
+        localStorage.setItem(RECORDS_KEY, JSON.stringify(records));
+      }
+
+      function isSunday(date) { return date.getDay() === 0; }
+
+      function updateExamCountdown() {
+        const now = new Date();
+        now.setHours(0, 0, 0, 0);
+        let target = new Date(now.getFullYear(), 3, 4);
+        target.setHours(0, 0, 0, 0);
+        if (target < now) target = new Date(now.getFullYear() + 1, 3, 4);
+
+        let months = (target.getFullYear() - now.getFullYear()) * 12 + target.getMonth() - now.getMonth();
+        if (now.getDate() > target.getDate()) months -= 1;
+        if (months < 0) months = 0;
+
+        const monthCursor = new Date(now.getFullYear(), now.getMonth() + months, now.getDate());
+        let days = Math.max(0, Math.ceil((target - monthCursor) / 86400000));
+        if (monthCursor > target) {
+          months = Math.max(0, months - 1);
+          const adjustedCursor = new Date(now.getFullYear(), now.getMonth() + months, now.getDate());
+          days = Math.max(0, Math.ceil((target - adjustedCursor) / 86400000));
+        }
+
+        document.getElementById("targetMonths").textContent = String(months);
+        document.getElementById("targetDays").textContent = String(days);
+      }
+
+      function activeTasks() {
+        return isSunday(activeDate) ? tasks.concat(sundayTasks) : tasks;
+      }
+
+      function allTasks() { return tasks.concat(sundayTasks).concat(currentAffairs); }
+
+      function ensureCarryForward() {
+        const records = loadRecords();
+        const key = dateKey(activeDate);
+        if (!records[key]) records[key] = { checked: {}, carried: [], notes: "" };
+        if (key === todayKey) {
+          const previous = shiftDate(activeDate, -1);
+          const pendingIds = [];
+          const prevKey = dateKey(previous);
+          const prev = records[prevKey];
+          if (prev) {
+            for (const task of allTasks()) {
+              if (!prev.checked?.[task.id]) pendingIds.push(task.id);
+            }
+          }
+          records[key].carried = [...new Set(pendingIds)].filter(id => {
+            return activeTasks().some(task => task.id === id) || currentAffairs.some(task => task.id === id);
+          });
+        }
+        saveRecords(records);
+      }
+
+      function renderTask(task, className = "") {
+        const records = loadRecords();
+        const state = records[dateKey(activeDate)] || { checked: {}, carried: [] };
+        const completed = Boolean(state.checked?.[task.id]);
+        const carried = Boolean(state.carried?.includes(task.id));
+        const item = document.createElement("article");
+        item.className = `task-item ${completed ? "completed" : ""} ${carried ? "carried" : ""} ${task.revision ? "revision-task" : ""}`;
+        item.dataset.taskId = task.id;
+        item.innerHTML = `
+          <button class="task-check" type="button" aria-label="${completed ? "Mark incomplete" : "Mark complete"}" aria-pressed="${completed}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+          </button>
+          <div>
+            <div class="task-name">${task.name}</div>
+            ${task.meta ? `<div class="task-meta">${task.meta}</div>` : ""}
+          </div>
+          <span class="task-tag ${task.revision ? "revision" : carried ? "pending" : ""}">${carried ? "Pending" : task.tag}</span>
+        `;
+        item.querySelector(".task-check").addEventListener("click", () => toggleTask(task.id));
+        return item;
+      }
+
+      function toggleTask(id) {
+        const records = loadRecords();
+        const key = dateKey(activeDate);
+        if (!records[key]) records[key] = { checked: {}, carried: [], notes: "" };
+        records[key].checked = records[key].checked || {};
+        const isCompleting = !records[key].checked[id];
+        records[key].checked[id] = isCompleting;
+        saveRecords(records);
+        render();
+
+        if (isCompleting) {
+          const item = document.querySelector(`[data-task-id="${id}"]`);
+          if (item) {
+            item.classList.remove("check-animated");
+            void item.offsetWidth;
+            item.classList.add("check-animated");
+          }
+          showRewardIfComplete(records, key);
+        }
+      }
+
+      function showRewardIfComplete(records, key) {
+        const state = records[key] || { checked: {} };
+        const required = activeTasks().concat(currentAffairs);
+        const complete = required.every(task => Boolean(state.checked?.[task.id]));
+        if (!complete || state.rewardShown) return;
+
+        state.rewardShown = true;
+        records[key] = state;
+        saveRecords(records);
+        launchConfetti();
+
+        const overlay = document.getElementById("rewardOverlay");
+        const message = document.getElementById("rewardMessage");
+        message.textContent = isSunday(activeDate)
+          ? "Your revision and study goals are complete. Excellent focused Sunday!"
+          : "You completed every task for today. Take a proud pause - you earned it.";
+        overlay.classList.add("show");
+      }
+
+      function launchConfetti() {
+        const colors = ["#56d79b", "#7187ff", "#f6c85f", "#ff9e64", "#b89cff"];
+        for (let i = 0; i < 38; i++) {
+          const piece = document.createElement("span");
+          piece.className = "confetti";
+          piece.style.left = `${Math.random() * 100}vw`;
+          piece.style.background = colors[i % colors.length];
+          piece.style.setProperty("--drift", `${-120 + Math.random() * 240}px`);
+          piece.style.setProperty("--fall-time", `${1.4 + Math.random() * 1.4}s`);
+          piece.style.animationDelay = `${Math.random() * .28}s`;
+          document.body.appendChild(piece);
+          setTimeout(() => piece.remove(), 3000);
+        }
+      }
+
+      function renderCalendar() {
+        const grid = document.getElementById("calendarGrid");
+        const title = document.getElementById("calendarTitle");
+        grid.innerHTML = "";
+        title.textContent = calendarMonth.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+
+        ["M", "T", "W", "T", "F", "S", "S"].forEach(day => {
+          const el = document.createElement("div");
+          el.className = "calendar-weekday";
+          el.textContent = day;
+          grid.appendChild(el);
+        });
+
+        const records = loadRecords();
+        const first = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1);
+        const mondayOffset = (first.getDay() + 6) % 7;
+        for (let i = 0; i < mondayOffset; i++) {
+          grid.appendChild(document.createElement("div"));
+        }
+
+        const days = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 0).getDate();
+        for (let day = 1; day <= days; day++) {
+          const date = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), day);
+          const key = dateKey(date);
+          const state = records[key];
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "calendar-day";
+          button.textContent = day;
+          if (key === todayKey) button.classList.add("today");
+          if (key === dateKey(activeDate)) button.classList.add("selected");
+          if (isSunday(date)) button.classList.add("sunday");
+
+          if (state?.checked) {
+            const available = isSunday(date) ? tasks.concat(sundayTasks).concat(currentAffairs) : tasks.concat(currentAffairs);
+            const completed = available.filter(task => state.checked[task.id]).length;
+            if (available.length > 0 && completed === available.length) button.classList.add("complete");
+          }
+          button.addEventListener("click", () => {
+            activeDate = date;
+            ensureCarryForward();
+            render();
+          });
+          grid.appendChild(button);
+        }
+      }
+
+      function render() {
+        ensureCarryForward();
+        updateExamCountdown();
+        const records = loadRecords();
+        const key = dateKey(activeDate);
+        const state = records[key] || { checked: {}, carried: [], notes: "" };
+        const sunday = isSunday(activeDate);
+        const studyTasks = activeTasks();
+        const total = studyTasks.length + currentAffairs.length;
+        const completed = [...studyTasks, ...currentAffairs].filter(task => state.checked?.[task.id]).length;
+        const remaining = total - completed;
+        const percent = total ? Math.round(completed / total * 100) : 0;
+
+        document.getElementById("dateKicker").textContent = key === todayKey ? "Today's plan" : "Study plan";
+        document.getElementById("dateTitle").textContent = activeDate.toLocaleDateString(undefined, {
+          weekday: "long", month: "long", day: "numeric"
+        });
+        document.getElementById("revisionBanner").classList.toggle("show", sunday);
+        document.getElementById("studyHeading").textContent = sunday ? "Revision checklist" : "Study checklist";
+
+        const pendingStrip = document.getElementById("pendingStrip");
+        pendingStrip.classList.toggle("done", remaining === 0);
+        document.getElementById("pendingText").textContent =
+          remaining === 0 ? "Everything completed. Excellent work!" :
+          remaining === 1 ? "1 task is pending" : `${remaining} tasks are pending`;
+        document.getElementById("reviewPendingBtn").textContent =
+          state.carried?.length ? `${state.carried.length} carried over` : "Keep going";
+
+        document.getElementById("progressPill").textContent = `${completed} / ${total}`;
+        document.getElementById("progressPill").classList.toggle("complete", remaining === 0);
+        document.getElementById("progressRing").style.setProperty("--progress", `${percent * 3.6}deg`);
+        document.getElementById("ringLabel").textContent = `${percent}%`;
+        document.getElementById("profileValue").textContent = `${completed} of ${total} done`;
+
+        const studyRemaining = studyTasks.filter(task => !state.checked?.[task.id]).length;
+        const caRemaining = currentAffairs.filter(task => !state.checked?.[task.id]).length;
+        document.getElementById("studyCount").textContent = `${studyRemaining} remaining`;
+        document.getElementById("caCount").textContent = `${caRemaining} remaining`;
+
+        const studyList = document.getElementById("studyList");
+        studyList.innerHTML = "";
+        studyTasks.forEach(task => studyList.appendChild(renderTask(task)));
+
+        const caList = document.getElementById("caList");
+        caList.innerHTML = "";
+        currentAffairs.forEach(task => caList.appendChild(renderTask(task)));
+
+        document.getElementById("notesArea").value = state.notes || "";
+        renderCalendar();
+      }
+
+      document.getElementById("prevMonth").addEventListener("click", () => {
+        calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() - 1, 1);
+        renderCalendar();
+      });
+      document.getElementById("nextMonth").addEventListener("click", () => {
+        calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 1);
+        renderCalendar();
+      });
+
+      document.getElementById("resetBtn").addEventListener("click", () => {
+        if (!confirm("Reset all checkmarks for this selected day?")) return;
+        const records = loadRecords();
+        records[dateKey(activeDate)] = { checked: {}, carried: records[dateKey(activeDate)]?.carried || [], notes: records[dateKey(activeDate)]?.notes || "" };
+        saveRecords(records);
+        render();
+      });
+
+      document.getElementById("notesArea").addEventListener("input", event => {
+        const records = loadRecords();
+        const key = dateKey(activeDate);
+        if (!records[key]) records[key] = { checked: {}, carried: [], notes: "" };
+        records[key].notes = event.target.value;
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => saveRecords(records), 120);
+        const saved = document.getElementById("savedLabel");
+        saved.classList.add("show");
+        clearTimeout(saved._timer);
+        saved._timer = setTimeout(() => saved.classList.remove("show"), 900);
+      });
+
+      document.getElementById("todayFocusBtn").addEventListener("click", () => {
+        const area = document.getElementById("notesArea");
+        const prefix = "- Top priority: ";
+        area.value = area.value ? `${area.value}\n${prefix}` : prefix;
+        area.dispatchEvent(new Event("input"));
+        area.focus();
+        area.setSelectionRange(area.value.length, area.value.length);
+      });
+
+      document.getElementById("clearNotesBtn").addEventListener("click", () => {
+        if (!confirm("Clear notes for the selected day?")) return;
+        const records = loadRecords();
+        const key = dateKey(activeDate);
+        if (records[key]) records[key].notes = "";
+        saveRecords(records);
+        render();
+      });
+
+      document.getElementById("reviewPendingBtn").addEventListener("click", () => {
+        const firstPending = document.querySelector(".task-item:not(.completed)");
+        if (firstPending) firstPending.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+
+      document.getElementById("closeRewardBtn").addEventListener("click", () => {
+        document.getElementById("rewardOverlay").classList.remove("show");
+      });
+      document.getElementById("rewardOverlay").addEventListener("click", event => {
+        if (event.target.id === "rewardOverlay") {
+          event.currentTarget.classList.remove("show");
+        }
+      });
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+          document.getElementById("rewardOverlay").classList.remove("show");
+        }
+      });
+
+      render();
+    })();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
