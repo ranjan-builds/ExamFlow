@@ -143,7 +143,7 @@
     }
     .exam-countdown {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: 1fr;
       gap: 7px;
       margin-top: 10px;
     }
@@ -498,7 +498,7 @@ remove separate current affairs styles    .notes-panel { overflow: hidden; }
       .mini-profile { display: none; }
       .exam-target { margin: 0; padding: 9px 12px; }
       .exam-target-date { display: inline-block; margin-right: 8px; }
-      .exam-countdown { display: inline-grid; grid-template-columns: repeat(2, 42px); margin: 0; vertical-align: middle; }
+      .exam-countdown { display: inline-grid; grid-template-columns: 64px; margin: 0; vertical-align: middle; }
       .exam-count { padding: 4px 2px; }
       .exam-count strong { font-size: 12px; }
       .brand { margin-bottom: 10px; }
@@ -542,7 +542,6 @@ remove separate current affairs styles    .notes-panel { overflow: hidden; }
         <div class="exam-target-label">Exam target</div>
         <div class="exam-target-date">4 April 2027</div>
         <div class="exam-countdown">
-          <div class="exam-count"><strong id="targetMonths">0</strong><span>Months</span></div>
           <div class="exam-count"><strong id="targetDays">0</strong><span>Days</span></div>
         </div>
       </section>
@@ -735,21 +734,9 @@ remove separate current affairs styles    .notes-panel { overflow: hidden; }
         let target = new Date(now.getFullYear(), 3, 4);
         target.setHours(0, 0, 0, 0);
         if (target < now) target = new Date(now.getFullYear() + 1, 3, 4);
+        const remainingDays = Math.max(0, Math.ceil((target - now) / 86400000));
 
-        let months = (target.getFullYear() - now.getFullYear()) * 12 + target.getMonth() - now.getMonth();
-        if (now.getDate() > target.getDate()) months -= 1;
-        if (months < 0) months = 0;
-
-        const monthCursor = new Date(now.getFullYear(), now.getMonth() + months, now.getDate());
-        let days = Math.max(0, Math.ceil((target - monthCursor) / 86400000));
-        if (monthCursor > target) {
-          months = Math.max(0, months - 1);
-          const adjustedCursor = new Date(now.getFullYear(), now.getMonth() + months, now.getDate());
-          days = Math.max(0, Math.ceil((target - adjustedCursor) / 86400000));
-        }
-
-        document.getElementById("targetMonths").textContent = String(months);
-        document.getElementById("targetDays").textContent = String(days);
+        document.getElementById("targetDays").textContent = String(remainingDays);
       }
 
       function activeTasks() {
