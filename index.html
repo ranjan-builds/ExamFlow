@@ -16,14 +16,14 @@
   <title>ExamFlow - Daily Study Planner</title>
   <style>
     :root {
-      --bg: #090b10;
-      --panel: #101318;
-      --panel-2: #151820;
-      --line: #242933;
-      --text: #edf2ff;
-      --muted: #98a4bd;
-      --blue: #7187ff;
-      --blue-2: #95a4ff;
+      --bg: #09090b;
+      --panel: #111318;
+      --panel-2: #191c23;
+      --line: #2b303a;
+      --text: #f3f4f6;
+      --muted: #a1a1aa;
+      --blue: #818cf8;
+      --blue-2: #a5b4fc;
       --green: #56d79b;
       --yellow: #f6c85f;
       --orange: #ff9e64;
@@ -290,21 +290,26 @@
     .section-heading h2 { margin: 0; font-size: 13px; }
     .section-heading span { color: var(--muted); font-size: 10px; }
 
-    .task-list { padding: 0 18px 14px; }
+    .task-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      padding: 0 18px 18px;
+    }
     .task-item {
       display: grid;
-      grid-template-columns: 34px 1fr auto;
+      grid-template-columns: 34px minmax(0, 1fr) auto;
       align-items: center;
       gap: 11px;
-      min-height: 56px;
-      margin-bottom: 7px;
-      padding: 8px 10px;
+      min-height: 78px;
+      margin: 0;
+      padding: 12px;
       border: 1px solid var(--line);
-      border-radius: 13px;
-      background: #151820;
-      transition: .18s ease;
+      border-radius: 12px;
+      background: var(--panel-2);
+      transition: border-color .18s ease, background .18s ease;
     }
-    .task-item:hover { background: #1a1e27; border-color: #384663; transform: translateY(-1px); }
+    .task-item:hover { background: #20232b; border-color: #454b58; }
     .task-item.completed { background: #132019; border-color: #2f5f49; }
     .task-item.carried { border-left: 3px solid var(--orange); }
     .task-item.revision-task { border-left: 3px solid var(--yellow); }
@@ -364,18 +369,7 @@
     .task-tag.revision { color: var(--yellow); background: rgba(246, 200, 95, .10); }
     .task-tag.pending { color: var(--orange); background: rgba(255, 158, 100, .10); }
 
-    .ca-section {
-      border-top: 1px solid var(--line);
-      padding: 14px 18px 18px;
-      background: var(--panel);
-    }
-    .ca-section .task-item { min-height: 48px; }
-    .ca-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
-    .ca-grid .task-item { grid-template-columns: 28px 1fr; margin: 0; }
-    .ca-grid .task-check { width: 24px; height: 24px; }
-    .ca-grid .task-name { font-size: 11px; }
-
-    .notes-panel { overflow: hidden; }
+remove separate current affairs styles    .notes-panel { overflow: hidden; }
     .notes-head {
       height: 58px;
       display: flex;
@@ -502,12 +496,9 @@
       .progress-pill { min-width: 68px; }
       .revision-banner, .pending-strip { margin-left: 12px; margin-right: 12px; }
       .section-heading { padding-left: 12px; padding-right: 12px; }
-      .task-list { padding-left: 12px; padding-right: 12px; }
-      .task-item { grid-template-columns: 34px 1fr; }
-      .task-tag { display: none; }
-      .ca-grid { grid-template-columns: 1fr; }
-      .ca-grid .task-item { grid-template-columns: 28px 1fr; }
-      .ca-section { padding-left: 12px; padding-right: 12px; }
+      .task-list { grid-template-columns: 1fr; padding-left: 12px; padding-right: 12px; }
+      .task-item { grid-template-columns: 34px minmax(0, 1fr) auto; min-height: 68px; }
+      .task-tag { display: inline-block; }
     }
   </style>
 </head>
@@ -532,7 +523,7 @@
         <div class="progress-ring" id="progressRing"><span class="ring-label" id="ringLabel">0%</span></div>
         <div>
           <div class="profile-title">Today's progress</div>
-          <div class="profile-value" id="profileValue">0 of 13 done</div>
+          <div class="profile-value" id="profileValue">0 of 6 done</div>
         </div>
       </div>
 
@@ -564,7 +555,7 @@
           <div class="date-title" id="dateTitle"></div>
         </div>
         <div class="top-actions">
-          <div class="progress-pill" id="progressPill">0 / 13</div>
+          <div class="progress-pill" id="progressPill">0 / 6</div>
           <button class="icon-btn" id="resetBtn" type="button" title="Reset selected day" aria-label="Reset selected day">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>
@@ -599,13 +590,6 @@
       </div>
       <div class="task-list" id="studyList"></div>
 
-      <section class="ca-section">
-        <div class="section-heading" style="padding:0 0 8px;">
-          <h2>Current affairs</h2>
-          <span id="caCount">0 remaining</span>
-        </div>
-        <div class="ca-grid" id="caList"></div>
-      </section>
     </section>
 
     <aside class="panel notes-panel">
@@ -644,23 +628,12 @@
       let saveTimer;
 
       const tasks = [
-        { id: "cg-gk", name: "Complete one Chhattisgarh GK subtopic", meta: "Blue Book", tag: "GK" },
-        { id: "india-gk", name: "Complete one Indian GK topic or revision", meta: "Indian GK", tag: "GK" },
-        { id: "maths", name: "Complete today's maths practice", meta: "Concept + questions", tag: "Maths" },
-        { id: "reasoning", name: "Complete today's reasoning practice", meta: "Timed practice", tag: "Reasoning" },
-        { id: "mcqs", name: "Attempt MCQs and review every mistake", meta: "Accuracy first", tag: "MCQ" },
-        { id: "revision", name: "Revise at least one older topic", meta: "Spaced revision", tag: "Revision" },
-        { id: "plan", name: "Write tomorrow's first task", meta: "Plan the next start", tag: "Planning" }
-      ];
-      const currentAffairs = [
-        { id: "cg-ca", name: "India & Chhattisgarh highlights", meta: "News", tag: "CA" },
-        { id: "national-ca", name: "National & international news", meta: "News", tag: "CA" },
-        { id: "tech-ca", name: "Science, tech & economy updates", meta: "News", tag: "CA" }
-      ];
-      const sundayTasks = [
-        { id: "weak-revision", name: "Revise the week's weakest topics", meta: "Use mistake log", tag: "Revision", revision: true },
-        { id: "mock-test", name: "Attempt one mixed mock test", meta: "Timed full attempt", tag: "Mock", revision: true },
-        { id: "mock-review", name: "Review mock answers and update notes", meta: "Analysis is the priority", tag: "Review", revision: true }
+        { id: "cg-gk", name: "Study Chhattisgarh GK", meta: "Complete one focused subtopic", tag: "CG GK" },
+        { id: "india-gk", name: "Study Indian GK / GKGS", meta: "Static GK and geography", tag: "GKGS" },
+        { id: "maths", name: "Practice Maths", meta: "Concepts + timed questions", tag: "Maths" },
+        { id: "reasoning", name: "Practice Reasoning", meta: "Timed practice + accuracy", tag: "Reasoning" },
+        { id: "current-affairs", name: "Read Current Affairs", meta: "India, Chhattisgarh, technology & jobs", tag: "Current Affairs" },
+        { id: "revision-mcqs", name: "Revision + MCQs", meta: "Revise weak topics and review mistakes", tag: "Revision" }
       ];
 
       function dateKey(date) {
@@ -680,8 +653,23 @@
       }
 
       function loadRecords() {
-        try { return JSON.parse(localStorage.getItem(RECORDS_KEY)) || {}; }
-        catch (_) { return {}; }
+        try {
+          const records = JSON.parse(localStorage.getItem(RECORDS_KEY)) || {};
+          let migrated = false;
+          Object.values(records).forEach(state => {
+            if (!state || !state.checked) return;
+            if (state.checked["revision-mcqs"] === undefined) {
+              state.checked["revision-mcqs"] = Boolean(state.checked.mcqs && state.checked.revision);
+              migrated = true;
+            }
+            if (state.checked["current-affairs"] === undefined) {
+              state.checked["current-affairs"] = ["cg-ca", "national-ca", "tech-ca"].every(id => state.checked[id]);
+              migrated = true;
+            }
+          });
+          if (migrated) localStorage.setItem(RECORDS_KEY, JSON.stringify(records));
+          return records;
+        } catch (_) { return {}; }
       }
 
       function saveRecords(records) {
@@ -713,11 +701,9 @@
         document.getElementById("targetDays").textContent = String(days);
       }
 
-      function activeTasks() {
-        return isSunday(activeDate) ? tasks.concat(sundayTasks) : tasks;
-      }
+      function activeTasks() { return tasks; }
 
-      function allTasks() { return tasks.concat(sundayTasks).concat(currentAffairs); }
+      function allTasks() { return tasks; }
 
       function ensureCarryForward() {
         const records = loadRecords();
@@ -734,7 +720,7 @@
             }
           }
           records[key].carried = [...new Set(pendingIds)].filter(id => {
-            return activeTasks().some(task => task.id === id) || currentAffairs.some(task => task.id === id);
+            return activeTasks().some(task => task.id === id);
           });
         }
         saveRecords(records);
@@ -785,7 +771,7 @@
 
       function showRewardIfComplete(records, key) {
         const state = records[key] || { checked: {} };
-        const required = activeTasks().concat(currentAffairs);
+        const required = activeTasks();
         const complete = required.every(task => Boolean(state.checked?.[task.id]));
         if (!complete || state.rewardShown) return;
 
@@ -851,7 +837,7 @@
           if (isSunday(date)) button.classList.add("sunday");
 
           if (state?.checked) {
-            const available = isSunday(date) ? tasks.concat(sundayTasks).concat(currentAffairs) : tasks.concat(currentAffairs);
+            const available = tasks;
             const completed = available.filter(task => state.checked[task.id]).length;
             if (available.length > 0 && completed === available.length) button.classList.add("complete");
           }
@@ -872,8 +858,8 @@
         const state = records[key] || { checked: {}, carried: [], notes: "" };
         const sunday = isSunday(activeDate);
         const studyTasks = activeTasks();
-        const total = studyTasks.length + currentAffairs.length;
-        const completed = [...studyTasks, ...currentAffairs].filter(task => state.checked?.[task.id]).length;
+        const total = studyTasks.length;
+        const completed = studyTasks.filter(task => state.checked?.[task.id]).length;
         const remaining = total - completed;
         const percent = total ? Math.round(completed / total * 100) : 0;
 
@@ -899,17 +885,11 @@
         document.getElementById("profileValue").textContent = `${completed} of ${total} done`;
 
         const studyRemaining = studyTasks.filter(task => !state.checked?.[task.id]).length;
-        const caRemaining = currentAffairs.filter(task => !state.checked?.[task.id]).length;
         document.getElementById("studyCount").textContent = `${studyRemaining} remaining`;
-        document.getElementById("caCount").textContent = `${caRemaining} remaining`;
 
         const studyList = document.getElementById("studyList");
         studyList.innerHTML = "";
         studyTasks.forEach(task => studyList.appendChild(renderTask(task)));
-
-        const caList = document.getElementById("caList");
-        caList.innerHTML = "";
-        currentAffairs.forEach(task => caList.appendChild(renderTask(task)));
 
         document.getElementById("notesArea").value = state.notes || "";
         renderCalendar();
