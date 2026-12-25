@@ -19,7 +19,6 @@
   <title>ExamFlow - Daily Study Planner</title>
   <style>
     :root {
-<<<<<<< HEAD
       --bg: #f7f7f5;
       --panel: #fffefa;
       --panel-2: #f2f2ef;
@@ -33,21 +32,6 @@
       --orange: #c96a3a;
       --purple: #7c6f9b;
       --red: #b85c65;
-=======
-      --bg: #09090b;
-      --panel: #111318;
-      --panel-2: #191c23;
-      --line: #2b303a;
-      --text: #f3f4f6;
-      --muted: #a1a1aa;
-      --blue: #818cf8;
-      --blue-2: #a5b4fc;
-      --green: #56d79b;
-      --yellow: #f6c85f;
-      --orange: #ff9e64;
-      --purple: #b89cff;
-      --red: #ff7b91;
->>>>>>> d8c7d3c5c2b8866f3dc97c11f6a174ab87f75ebb
       --radius: 18px;
       --shadow: 0 8px 20px rgba(0, 0, 0, .18);
     }
@@ -327,7 +311,6 @@
       margin: 0;
       padding: 12px;
       border: 1px solid var(--line);
-<<<<<<< HEAD
       border-radius: 10px;
       background: #fffefa;
       cursor: pointer;
@@ -335,14 +318,6 @@
     }
     .task-item:hover { background: #fafaf8; border-color: #d4d4d0; box-shadow: 0 2px 8px rgba(39,39,42,.04); }
     .task-item.completed { background: #f3f7f4; border-color: #dbe6df; }
-=======
-      border-radius: 12px;
-      background: var(--panel-2);
-      transition: border-color .18s ease, background .18s ease;
-    }
-    .task-item:hover { background: #20232b; border-color: #454b58; }
-    .task-item.completed { background: #132019; border-color: #2f5f49; }
->>>>>>> d8c7d3c5c2b8866f3dc97c11f6a174ab87f75ebb
     .task-item.carried { border-left: 3px solid var(--orange); }
     .task-item.revision-task { border-left: 3px solid var(--yellow); }
 
@@ -664,7 +639,6 @@ remove separate current affairs styles    .notes-panel { overflow: hidden; }
       let saveTimer;
 
       const tasks = [
-<<<<<<< HEAD
         { id: "cg-gk", name: "Chhattisgarh GK", meta: "History, geography, culture, tribes, economy, administration and schemes." },
         { id: "india-gk", name: "Indian GK / GKGS", meta: "History, polity, geography, science, economy and static GK." },
         { id: "maths", name: "Maths", meta: "Practice questions, shortcuts, calculation speed and weak chapters." },
@@ -675,14 +649,6 @@ remove separate current affairs styles    .notes-panel { overflow: hidden; }
       const sundayTasks = [
         { id: "revision", name: "Weekly revision", meta: "Review weak topics, mistake log and previous chapters.", revision: true },
         { id: "mock-mcqs", name: "Mock test + MCQ practice", meta: "Attempt a timed mock and analyse every incorrect answer.", revision: true }
-=======
-        { id: "cg-gk", name: "Study Chhattisgarh GK", meta: "Complete one focused subtopic", tag: "CG GK" },
-        { id: "india-gk", name: "Study Indian GK / GKGS", meta: "Static GK and geography", tag: "GKGS" },
-        { id: "maths", name: "Practice Maths", meta: "Concepts + timed questions", tag: "Maths" },
-        { id: "reasoning", name: "Practice Reasoning", meta: "Timed practice + accuracy", tag: "Reasoning" },
-        { id: "current-affairs", name: "Read Current Affairs", meta: "India, Chhattisgarh, technology & jobs", tag: "Current Affairs" },
-        { id: "revision-mcqs", name: "Revision + MCQs", meta: "Revise weak topics and review mistakes", tag: "Revision" }
->>>>>>> d8c7d3c5c2b8866f3dc97c11f6a174ab87f75ebb
       ];
 
       function dateKey(date) {
@@ -786,17 +752,11 @@ remove separate current affairs styles    .notes-panel { overflow: hidden; }
         document.getElementById("targetDays").textContent = String(days);
       }
 
-<<<<<<< HEAD
       function activeTasks() {
         return isSunday(activeDate) ? sundayTasks : tasks;
       }
 
       function allTasks() { return tasks.concat(sundayTasks); }
-=======
-      function activeTasks() { return tasks; }
-
-      function allTasks() { return tasks; }
->>>>>>> d8c7d3c5c2b8866f3dc97c11f6a174ab87f75ebb
 
       function ensureCarryForward() {
         const records = loadRecords();
@@ -814,15 +774,9 @@ remove separate current affairs styles    .notes-panel { overflow: hidden; }
               if (!previousRecord.checked?.[task.id]) pendingIds.push(task.id);
             }
           }
-<<<<<<< HEAD
           records[key].carried = [...new Set(pendingIds)].filter(id =>
             activeTasks().some(task => task.id === id)
           );
-=======
-          records[key].carried = [...new Set(pendingIds)].filter(id => {
-            return activeTasks().some(task => task.id === id);
-          });
->>>>>>> d8c7d3c5c2b8866f3dc97c11f6a174ab87f75ebb
         }
         saveRecords(records);
       }
@@ -958,11 +912,7 @@ remove separate current affairs styles    .notes-panel { overflow: hidden; }
           if (isSunday(date)) button.classList.add("sunday");
 
           if (state?.checked) {
-<<<<<<< HEAD
             const available = isSunday(date) ? sundayTasks : tasks;
-=======
-            const available = tasks;
->>>>>>> d8c7d3c5c2b8866f3dc97c11f6a174ab87f75ebb
             const completed = available.filter(task => state.checked[task.id]).length;
             if (available.length > 0 && completed === available.length) button.classList.add("complete");
           }
