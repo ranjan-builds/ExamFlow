@@ -19,6 +19,7 @@
   <title>ExamFlow - Daily Study Planner</title>
   <style>
     :root {
+<<<<<<< HEAD
       --bg: #f7f7f5;
       --panel: #fffefa;
       --panel-2: #f2f2ef;
@@ -32,6 +33,21 @@
       --orange: #c96a3a;
       --purple: #7c6f9b;
       --red: #b85c65;
+=======
+      --bg: #09090b;
+      --panel: #111318;
+      --panel-2: #191c23;
+      --line: #2b303a;
+      --text: #f3f4f6;
+      --muted: #a1a1aa;
+      --blue: #818cf8;
+      --blue-2: #a5b4fc;
+      --green: #56d79b;
+      --yellow: #f6c85f;
+      --orange: #ff9e64;
+      --purple: #b89cff;
+      --red: #ff7b91;
+>>>>>>> d8c7d3c5c2b8866f3dc97c11f6a174ab87f75ebb
       --radius: 18px;
       --shadow: 0 8px 20px rgba(0, 0, 0, .18);
     }
@@ -296,16 +312,22 @@
     .section-heading h2 { margin: 0; font-size: 13px; }
     .section-heading span { color: var(--muted); font-size: 10px; }
 
-    .task-list { padding: 0 18px 14px; }
+    .task-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      padding: 0 18px 18px;
+    }
     .task-item {
       display: grid;
-      grid-template-columns: 34px 1fr auto;
+      grid-template-columns: 34px minmax(0, 1fr) auto;
       align-items: center;
       gap: 11px;
-      min-height: 56px;
-      margin-bottom: 7px;
-      padding: 8px 10px;
+      min-height: 78px;
+      margin: 0;
+      padding: 12px;
       border: 1px solid var(--line);
+<<<<<<< HEAD
       border-radius: 10px;
       background: #fffefa;
       cursor: pointer;
@@ -313,6 +335,14 @@
     }
     .task-item:hover { background: #fafaf8; border-color: #d4d4d0; box-shadow: 0 2px 8px rgba(39,39,42,.04); }
     .task-item.completed { background: #f3f7f4; border-color: #dbe6df; }
+=======
+      border-radius: 12px;
+      background: var(--panel-2);
+      transition: border-color .18s ease, background .18s ease;
+    }
+    .task-item:hover { background: #20232b; border-color: #454b58; }
+    .task-item.completed { background: #132019; border-color: #2f5f49; }
+>>>>>>> d8c7d3c5c2b8866f3dc97c11f6a174ab87f75ebb
     .task-item.carried { border-left: 3px solid var(--orange); }
     .task-item.revision-task { border-left: 3px solid var(--yellow); }
 
@@ -374,18 +404,7 @@
     .task-tag.revision { color: var(--yellow); background: rgba(246, 200, 95, .10); }
     .task-tag.pending { color: var(--orange); background: rgba(255, 158, 100, .10); }
 
-    .ca-section {
-      border-top: 1px solid var(--line);
-      padding: 14px 18px 18px;
-      background: var(--panel);
-    }
-    .ca-section .task-item { min-height: 48px; }
-    .ca-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
-    .ca-grid .task-item { grid-template-columns: 28px 1fr; margin: 0; }
-    .ca-grid .task-check { width: 24px; height: 24px; }
-    .ca-grid .task-name { font-size: 11px; }
-
-    .notes-panel { overflow: hidden; }
+remove separate current affairs styles    .notes-panel { overflow: hidden; }
     .notes-head {
       height: 58px;
       display: flex;
@@ -513,12 +532,9 @@
       .progress-pill { min-width: 68px; }
       .revision-banner, .pending-strip { margin-left: 12px; margin-right: 12px; }
       .section-heading { padding-left: 12px; padding-right: 12px; }
-      .task-list { padding-left: 12px; padding-right: 12px; }
-      .task-item { grid-template-columns: 34px 1fr; }
-      .task-tag { display: none; }
-      .ca-grid { grid-template-columns: 1fr; }
-      .ca-grid .task-item { grid-template-columns: 28px 1fr; }
-      .ca-section { padding-left: 12px; padding-right: 12px; }
+      .task-list { grid-template-columns: 1fr; padding-left: 12px; padding-right: 12px; }
+      .task-item { grid-template-columns: 34px minmax(0, 1fr) auto; min-height: 68px; }
+      .task-tag { display: inline-block; }
     }
   </style>
 </head>
@@ -648,6 +664,7 @@
       let saveTimer;
 
       const tasks = [
+<<<<<<< HEAD
         { id: "cg-gk", name: "Chhattisgarh GK", meta: "History, geography, culture, tribes, economy, administration and schemes." },
         { id: "india-gk", name: "Indian GK / GKGS", meta: "History, polity, geography, science, economy and static GK." },
         { id: "maths", name: "Maths", meta: "Practice questions, shortcuts, calculation speed and weak chapters." },
@@ -658,6 +675,14 @@
       const sundayTasks = [
         { id: "revision", name: "Weekly revision", meta: "Review weak topics, mistake log and previous chapters.", revision: true },
         { id: "mock-mcqs", name: "Mock test + MCQ practice", meta: "Attempt a timed mock and analyse every incorrect answer.", revision: true }
+=======
+        { id: "cg-gk", name: "Study Chhattisgarh GK", meta: "Complete one focused subtopic", tag: "CG GK" },
+        { id: "india-gk", name: "Study Indian GK / GKGS", meta: "Static GK and geography", tag: "GKGS" },
+        { id: "maths", name: "Practice Maths", meta: "Concepts + timed questions", tag: "Maths" },
+        { id: "reasoning", name: "Practice Reasoning", meta: "Timed practice + accuracy", tag: "Reasoning" },
+        { id: "current-affairs", name: "Read Current Affairs", meta: "India, Chhattisgarh, technology & jobs", tag: "Current Affairs" },
+        { id: "revision-mcqs", name: "Revision + MCQs", meta: "Revise weak topics and review mistakes", tag: "Revision" }
+>>>>>>> d8c7d3c5c2b8866f3dc97c11f6a174ab87f75ebb
       ];
 
       function dateKey(date) {
@@ -713,8 +738,23 @@
       }
 
       function loadRecords() {
-        try { return JSON.parse(localStorage.getItem(RECORDS_KEY)) || {}; }
-        catch (_) { return {}; }
+        try {
+          const records = JSON.parse(localStorage.getItem(RECORDS_KEY)) || {};
+          let migrated = false;
+          Object.values(records).forEach(state => {
+            if (!state || !state.checked) return;
+            if (state.checked["revision-mcqs"] === undefined) {
+              state.checked["revision-mcqs"] = Boolean(state.checked.mcqs && state.checked.revision);
+              migrated = true;
+            }
+            if (state.checked["current-affairs"] === undefined) {
+              state.checked["current-affairs"] = ["cg-ca", "national-ca", "tech-ca"].every(id => state.checked[id]);
+              migrated = true;
+            }
+          });
+          if (migrated) localStorage.setItem(RECORDS_KEY, JSON.stringify(records));
+          return records;
+        } catch (_) { return {}; }
       }
 
       function saveRecords(records) {
@@ -746,11 +786,17 @@
         document.getElementById("targetDays").textContent = String(days);
       }
 
+<<<<<<< HEAD
       function activeTasks() {
         return isSunday(activeDate) ? sundayTasks : tasks;
       }
 
       function allTasks() { return tasks.concat(sundayTasks); }
+=======
+      function activeTasks() { return tasks; }
+
+      function allTasks() { return tasks; }
+>>>>>>> d8c7d3c5c2b8866f3dc97c11f6a174ab87f75ebb
 
       function ensureCarryForward() {
         const records = loadRecords();
@@ -768,9 +814,15 @@
               if (!previousRecord.checked?.[task.id]) pendingIds.push(task.id);
             }
           }
+<<<<<<< HEAD
           records[key].carried = [...new Set(pendingIds)].filter(id =>
             activeTasks().some(task => task.id === id)
           );
+=======
+          records[key].carried = [...new Set(pendingIds)].filter(id => {
+            return activeTasks().some(task => task.id === id);
+          });
+>>>>>>> d8c7d3c5c2b8866f3dc97c11f6a174ab87f75ebb
         }
         saveRecords(records);
       }
@@ -906,7 +958,11 @@
           if (isSunday(date)) button.classList.add("sunday");
 
           if (state?.checked) {
+<<<<<<< HEAD
             const available = isSunday(date) ? sundayTasks : tasks;
+=======
+            const available = tasks;
+>>>>>>> d8c7d3c5c2b8866f3dc97c11f6a174ab87f75ebb
             const completed = available.filter(task => state.checked[task.id]).length;
             if (available.length > 0 && completed === available.length) button.classList.add("complete");
           }
