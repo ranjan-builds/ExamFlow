@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#090b10" />
+  <meta name="theme-color" content="#f7f7f5" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ExamFlow" />
@@ -11,24 +14,24 @@
   <link rel="icon" type="image/svg+xml" href="./favicons/favicon.svg" />
   <link rel="icon" type="image/png" sizes="32x32" href="./favicons/favicon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./favicons/apple-touch-icon.png" />
-  <meta name="msapplication-TileColor" content="#090b10" />
+  <meta name="msapplication-TileColor" content="#f7f7f5" />
   <meta name="msapplication-config" content="./favicons/browserconfig.xml" />
   <title>ExamFlow - Daily Study Planner</title>
   <style>
     :root {
-      --bg: #090b10;
-      --panel: #101318;
-      --panel-2: #151820;
-      --line: #242933;
-      --text: #edf2ff;
-      --muted: #98a4bd;
-      --blue: #7187ff;
-      --blue-2: #95a4ff;
-      --green: #56d79b;
-      --yellow: #f6c85f;
-      --orange: #ff9e64;
-      --purple: #b89cff;
-      --red: #ff7b91;
+      --bg: #f7f7f5;
+      --panel: #fffefa;
+      --panel-2: #f2f2ef;
+      --line: #e5e5e0;
+      --text: #27272a;
+      --muted: #71717a;
+      --blue: #52525b;
+      --blue-2: #52525b;
+      --green: #4d7c6b;
+      --yellow: #a16207;
+      --orange: #c96a3a;
+      --purple: #7c6f9b;
+      --red: #b85c65;
       --radius: 18px;
       --shadow: 0 8px 20px rgba(0, 0, 0, .18);
     }
@@ -59,7 +62,7 @@
       background: var(--panel);
       border: 1px solid var(--line);
       border-radius: 12px;
-      box-shadow: var(--shadow);
+      box-shadow: 0 1px 2px rgba(39, 39, 42, .04), 0 8px 24px rgba(39, 39, 42, .035);
     }
 
     .sidebar, .notes-panel { position: sticky; top: 20px; }
@@ -75,12 +78,14 @@
     .brand-mark {
       width: 38px;
       height: 38px;
-      border-radius: 12px;
+      border-radius: 9px;
       display: grid;
       place-items: center;
-      background: var(--blue);
+      background: #27272a;
+      color: #fff;
       box-shadow: none;
     }
+    .brand-mark svg { stroke: #fff; }
 
     .brand-name { font-size: 17px; font-weight: 800; letter-spacing: -.3px; }
     .brand-subtitle { color: var(--muted); font-size: 11px; margin-top: 1px; }
@@ -103,14 +108,13 @@
       border-radius: 50%;
       display: grid;
       place-items: center;
-      border: 4px solid #273149;
-      background: var(--panel-2);
+      background: conic-gradient(var(--green) var(--progress, 0deg), #e5e5e0 0);
     }
 
     .progress-ring::before {
       content: "";
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       background: var(--panel-2);
       grid-area: 1 / 1;
@@ -121,9 +125,9 @@
     .exam-target {
       margin-bottom: 18px;
       padding: 13px;
-      border: 1px solid rgba(246, 200, 95, .20);
+      border: 1px solid #eee8d8;
       border-radius: 14px;
-      background: #151820;
+      background: #faf8ef;
     }
     .exam-target-label {
       color: var(--yellow);
@@ -145,8 +149,8 @@
     }
     .exam-count {
       border-radius: 10px;
-      background: rgba(11, 16, 32, .55);
-      border: 1px solid rgba(246, 200, 95, .10);
+      background: #fffefa;
+      border: 1px solid #eee8d8;
       padding: 8px 5px;
       text-align: center;
     }
@@ -166,12 +170,12 @@
       height: 30px;
       border: 1px solid var(--line);
       border-radius: 8px;
-      color: var(--muted);
-      background: transparent;
+      color: var(--text);
+      background: #fff;
       display: grid;
       place-items: center;
     }
-    .icon-btn:hover { color: var(--text); border-color: #4a5876; }
+    .icon-btn:hover { background: #f2f2ef; }
 
     .calendar-grid {
       display: grid;
@@ -195,8 +199,8 @@
       font-size: 10px;
       position: relative;
     }
-    .calendar-day:hover { background: #1b2540; color: var(--text); }
-    .calendar-day.today { color: #fff; background: var(--blue); font-weight: 800; }
+    .calendar-day:hover { background: #f2f2ef; color: var(--text); }
+    .calendar-day.today { color: #fff; background: #27272a; font-weight: 800; }
     .calendar-day.selected:not(.today) { outline: 1px solid var(--blue-2); color: var(--text); }
     .calendar-day.sunday { color: var(--yellow); }
     .calendar-day.complete::after {
@@ -229,34 +233,34 @@
       border-radius: 12px;
       display: grid;
       place-items: center;
-      background: rgba(113, 135, 255, .12);
-      color: var(--blue-2);
-      border: 1px solid rgba(113, 135, 255, .22);
+      background: #f2f2ef;
+      color: #52525b;
+      border: 1px solid var(--line);
       font-size: 12px;
       font-weight: 800;
     }
-    .progress-pill.complete { color: #7ee2b4; background: rgba(86, 215, 155, .11); border-color: rgba(86, 215, 155, .22); }
+    .progress-pill.complete { color: #fff; background: #27272a; border-color: #27272a; }
 
     .revision-banner {
       display: none;
       margin: 14px 18px 0;
       padding: 13px 14px;
       border-radius: 13px;
-      background: #17171a;
-      border: 1px solid rgba(246, 200, 95, .22);
+      background: #faf8ef;
+      border: 1px solid #eee8d8;
       align-items: center;
       gap: 11px;
     }
     .revision-banner.show { display: flex; }
-    .revision-icon { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: rgba(246, 200, 95, .16); color: var(--yellow); }
+    .revision-icon { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: #f1ead3; color: var(--yellow); }
     .revision-banner strong { font-size: 13px; }
     .revision-banner p { margin: 2px 0 0; color: var(--muted); font-size: 11px; }
 
     .pending-strip {
       margin: 14px 18px 0;
       min-height: 46px;
-      border: 1px solid rgba(255, 158, 100, .18);
-      background: rgba(255, 158, 100, .055);
+      border: 1px solid var(--line);
+      background: #f7f7f4;
       border-radius: 12px;
       display: flex;
       align-items: center;
@@ -264,22 +268,24 @@
       gap: 10px;
       padding: 8px 10px 8px 12px;
     }
-    .pending-strip.done { border-color: rgba(86, 215, 155, .16); background: rgba(86, 215, 155, .055); }
+    .pending-strip.done { border-color: #dbe6df; background: #f3f7f4; }
     .pending-copy { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .pending-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 10px rgba(255, 158, 100, .5); flex: none; }
-    .pending-strip.done .pending-dot { background: var(--green); box-shadow: 0 0 10px rgba(86, 215, 155, .45); }
-    #pendingText { font-size: 12px; color: #ffd8bf; }
-    .pending-strip.done #pendingText { color: #ade8cb; }
+    .pending-dot { width: 7px; height: 7px; border-radius: 50%; background: #a1a1aa; flex: none; }
+    .pending-strip.done .pending-dot { background: var(--green); }
+    #pendingText { font-size: 12px; color: #52525b; }
+    .pending-strip.done #pendingText { color: #426556; }
     .review-btn {
-      border: 0;
-      border-radius: 8px;
-      color: var(--text);
-      background: #242f4b;
+      border: 1px solid #27272a;
+      border-radius: 9px;
+      color: #fff;
+      background: #27272a;
       height: 30px;
       padding: 0 9px;
       font-size: 11px;
       white-space: nowrap;
+      font-weight: 700;
     }
+    .review-btn:hover { background: #3f3f46; }
 
     .section-heading {
       display: flex;
@@ -300,36 +306,40 @@
       margin-bottom: 7px;
       padding: 8px 10px;
       border: 1px solid var(--line);
-      border-radius: 13px;
-      background: #151820;
+      border-radius: 10px;
+      background: #fffefa;
+      cursor: pointer;
       transition: .18s ease;
     }
-    .task-item:hover { background: #1a1e27; border-color: #384663; transform: translateY(-1px); }
-    .task-item.completed { background: #132019; border-color: #2f5f49; }
+    .task-item:hover { background: #fafaf8; border-color: #d4d4d0; box-shadow: 0 2px 8px rgba(39,39,42,.04); }
+    .task-item.completed { background: #f3f7f4; border-color: #dbe6df; }
     .task-item.carried { border-left: 3px solid var(--orange); }
     .task-item.revision-task { border-left: 3px solid var(--yellow); }
 
     .task-check {
       width: 28px;
       height: 28px;
-      border: 1.5px solid #53627f;
-      border-radius: 9px;
-      background: transparent;
+      border: 1.5px solid #27272a;
+      border-radius: 50%;
+      background: #fff;
       color: transparent;
       display: grid;
       place-items: center;
       transition: .18s ease;
+      outline: none;
     }
+    .task-check:focus-visible { box-shadow: 0 0 0 3px #fff, 0 0 0 5px #71717a; }
     .task-check svg { width: 14px; }
     .task-check svg path {
       stroke-dasharray: 24;
       stroke-dashoffset: 24;
     }
     .task-item.completed .task-check {
-      border-color: transparent;
-      background: #56d79b;
-      color: #fff;
+      border-color: #d4d4d0;
+      background: #fff;
+      color: #27272a;
       box-shadow: none;
+      cursor: default;
     }
     .task-item.completed .task-check svg path { stroke-dashoffset: 0; }
     .task-item.check-animated .task-check {
@@ -340,7 +350,7 @@
     }
     @keyframes checkboxPop {
       0% { transform: scale(.72); }
-      55% { transform: scale(1.18); box-shadow: 0 0 0 7px rgba(86, 215, 155, .12); }
+      55% { transform: scale(1.18); box-shadow: 0 0 0 7px rgba(250, 250, 250, .10); }
       100% { transform: scale(1); }
     }
     @keyframes drawTick {
@@ -354,8 +364,8 @@
       text-align: center;
       border-radius: 999px;
       padding: 5px 7px;
-      background: rgba(113, 135, 255, .10);
-      color: var(--blue-2);
+      background: #efefeb;
+      color: #52525b;
       font-size: 9px;
       font-weight: 800;
       text-transform: uppercase;
@@ -399,20 +409,21 @@
       line-height: 1.7;
       font-size: 13px;
     }
-    #notesArea::placeholder { color: #66728b; }
+    #notesArea::placeholder { color: #a1a1aa; }
 
     .quick-actions { padding: 12px 16px 16px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
     .quick-actions button {
       height: 38px;
       border: 1px solid var(--line);
       border-radius: 10px;
-      background: var(--panel-2);
-      color: var(--text);
+      background: #fff;
+      color: #27272a;
       font-size: 12px;
       text-align: left;
       padding: 0 11px;
+      font-weight: 700;
     }
-    .quick-actions button:hover { border-color: #4a5876; }
+    .quick-actions button:hover { background: #f2f2ef; }
 
     .reward-overlay {
       position: fixed;
@@ -421,7 +432,7 @@
       display: grid;
       place-items: center;
       padding: 20px;
-      background: rgba(5, 9, 20, .58);
+      background: rgba(39, 39, 42, .24);
       opacity: 0;
       visibility: hidden;
       transition: .25s ease;
@@ -431,11 +442,11 @@
       width: min(390px, 100%);
       position: relative;
       text-align: center;
-      border: 1px solid rgba(86, 215, 155, .32);
+      border: 1px solid var(--line);
       border-radius: 22px;
       padding: 30px 24px 24px;
-      background: #101318;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, .55);
+      background: #fffefa;
+      box-shadow: 0 18px 50px rgba(39, 39, 42, .16);
       transform: translateY(18px) scale(.94);
       transition: .38s cubic-bezier(.34, 1.56, .64, 1);
     }
@@ -447,24 +458,24 @@
       border-radius: 50%;
       display: grid;
       place-items: center;
-      background: #56d79b;
-      color: #092318;
-      box-shadow: 0 12px 35px rgba(86, 215, 155, .28);
+      background: #dfeae3;
+      color: #426556;
+      box-shadow: 0 12px 35px rgba(77, 124, 107, .16);
       animation: rewardPulse 1.4s ease-in-out infinite;
     }
     .reward-badge svg { width: 38px; height: 38px; }
     @keyframes rewardPulse {
-      50% { transform: scale(1.06); box-shadow: 0 12px 42px rgba(86, 215, 155, .42); }
+      50% { transform: scale(1.06); box-shadow: 0 12px 42px rgba(77, 124, 107, .22); }
     }
     .reward-card h2 { margin: 0 0 7px; font-size: 23px; }
     .reward-card p { margin: 0 auto 18px; max-width: 300px; color: var(--muted); font-size: 13px; line-height: 1.6; }
     .reward-card button {
-      border: 0;
+      border: 1px solid #27272a;
       border-radius: 11px;
       height: 42px;
       padding: 0 20px;
-      background: var(--green);
-      color: #092318;
+      background: #27272a;
+      color: #fff;
       font-weight: 800;
     }
     .confetti {
@@ -532,7 +543,7 @@
         <div class="progress-ring" id="progressRing"><span class="ring-label" id="ringLabel">0%</span></div>
         <div>
           <div class="profile-title">Today's progress</div>
-          <div class="profile-value" id="profileValue">0 of 13 done</div>
+          <div class="profile-value" id="profileValue">0 of 6 done</div>
         </div>
       </div>
 
@@ -560,11 +571,11 @@
     <section class="panel main-panel" aria-label="Daily checklist">
       <header class="topbar">
         <div>
-          <div class="date-kicker" id="dateKicker">Daily plan</div>
+          <div class="date-kicker" id="dateKicker">Daily mission</div>
           <div class="date-title" id="dateTitle"></div>
         </div>
         <div class="top-actions">
-          <div class="progress-pill" id="progressPill">0 / 13</div>
+          <div class="progress-pill" id="progressPill">0 / 6</div>
           <button class="icon-btn" id="resetBtn" type="button" title="Reset selected day" aria-label="Reset selected day">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>
@@ -599,13 +610,6 @@
       </div>
       <div class="task-list" id="studyList"></div>
 
-      <section class="ca-section">
-        <div class="section-heading" style="padding:0 0 8px;">
-          <h2>Current affairs</h2>
-          <span id="caCount">0 remaining</span>
-        </div>
-        <div class="ca-grid" id="caList"></div>
-      </section>
     </section>
 
     <aside class="panel notes-panel">
@@ -644,23 +648,16 @@
       let saveTimer;
 
       const tasks = [
-        { id: "cg-gk", name: "Complete one Chhattisgarh GK subtopic", meta: "Blue Book", tag: "GK" },
-        { id: "india-gk", name: "Complete one Indian GK topic or revision", meta: "Indian GK", tag: "GK" },
-        { id: "maths", name: "Complete today's maths practice", meta: "Concept + questions", tag: "Maths" },
-        { id: "reasoning", name: "Complete today's reasoning practice", meta: "Timed practice", tag: "Reasoning" },
-        { id: "mcqs", name: "Attempt MCQs and review every mistake", meta: "Accuracy first", tag: "MCQ" },
-        { id: "revision", name: "Revise at least one older topic", meta: "Spaced revision", tag: "Revision" },
-        { id: "plan", name: "Write tomorrow's first task", meta: "Plan the next start", tag: "Planning" }
-      ];
-      const currentAffairs = [
-        { id: "cg-ca", name: "India & Chhattisgarh highlights", meta: "News", tag: "CA" },
-        { id: "national-ca", name: "National & international news", meta: "News", tag: "CA" },
-        { id: "tech-ca", name: "Science, tech & economy updates", meta: "News", tag: "CA" }
+        { id: "cg-gk", name: "Chhattisgarh GK", meta: "History, geography, culture, tribes, economy, administration and schemes." },
+        { id: "india-gk", name: "Indian GK / GKGS", meta: "History, polity, geography, science, economy and static GK." },
+        { id: "maths", name: "Maths", meta: "Practice questions, shortcuts, calculation speed and weak chapters." },
+        { id: "reasoning", name: "Reasoning", meta: "Topic-wise practice and timed question sets." },
+        { id: "current-affairs", name: "Current affairs", meta: "India, Chhattisgarh, government schemes, appointments, awards and important events." },
+        { id: "revision-mcqs", name: "Revision + MCQs", meta: "Revise previous topics and solve a mixed MCQ test." }
       ];
       const sundayTasks = [
-        { id: "weak-revision", name: "Revise the week's weakest topics", meta: "Use mistake log", tag: "Revision", revision: true },
-        { id: "mock-test", name: "Attempt one mixed mock test", meta: "Timed full attempt", tag: "Mock", revision: true },
-        { id: "mock-review", name: "Review mock answers and update notes", meta: "Analysis is the priority", tag: "Review", revision: true }
+        { id: "revision", name: "Weekly revision", meta: "Review weak topics, mistake log and previous chapters.", revision: true },
+        { id: "mock-mcqs", name: "Mock test + MCQ practice", meta: "Attempt a timed mock and analyse every incorrect answer.", revision: true }
       ];
 
       function dateKey(date) {
@@ -677,6 +674,42 @@
 
       function shiftDate(date, days) {
         return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+      }
+
+      function calculateStreak(records) {
+        let streak = 0;
+        let cursor = new Date(today);
+        const todayState = records[todayKey];
+        if (todayState?.checked) {
+          const todayRequired = isSunday(today) ? sundayTasks : tasks;
+          const todayComplete = todayRequired.every(task => Boolean(todayState.checked[task.id]));
+          if (!todayComplete) cursor = shiftDate(cursor, -1);
+        } else {
+          cursor = shiftDate(cursor, -1);
+        }
+        for (let offset = 0; offset < 365; offset++) {
+          const key = dateKey(cursor);
+          const state = records[key];
+          if (!state?.checked) break;
+          const required = isSunday(cursor) ? sundayTasks : tasks;
+          const complete = required.every(task => Boolean(state.checked[task.id]));
+          if (!complete) break;
+          streak++;
+          cursor = shiftDate(cursor, -1);
+        }
+        return streak;
+      }
+
+      function countMissedTasks(records) {
+        let missed = 0;
+        for (let offset = 1; offset <= 14; offset++) {
+          const date = shiftDate(today, -offset);
+          const state = records[dateKey(date)];
+          if (!state?.checked) continue;
+          const required = isSunday(date) ? sundayTasks : tasks;
+          missed += required.filter(task => !state.checked[task.id]).length;
+        }
+        return missed;
       }
 
       function loadRecords() {
@@ -714,28 +747,30 @@
       }
 
       function activeTasks() {
-        return isSunday(activeDate) ? tasks.concat(sundayTasks) : tasks;
+        return isSunday(activeDate) ? sundayTasks : tasks;
       }
 
-      function allTasks() { return tasks.concat(sundayTasks).concat(currentAffairs); }
+      function allTasks() { return tasks.concat(sundayTasks); }
 
       function ensureCarryForward() {
         const records = loadRecords();
         const key = dateKey(activeDate);
         if (!records[key]) records[key] = { checked: {}, carried: [], notes: "" };
         if (key === todayKey) {
-          const previous = shiftDate(activeDate, -1);
           const pendingIds = [];
-          const prevKey = dateKey(previous);
-          const prev = records[prevKey];
-          if (prev) {
-            for (const task of allTasks()) {
-              if (!prev.checked?.[task.id]) pendingIds.push(task.id);
+          for (let offset = 1; offset <= 14; offset++) {
+            const previous = shiftDate(activeDate, -offset);
+            const previousKey = dateKey(previous);
+            const previousRecord = records[previousKey];
+            if (!previousRecord) continue;
+            const previousTasks = isSunday(previous) ? sundayTasks : tasks;
+            for (const task of previousTasks) {
+              if (!previousRecord.checked?.[task.id]) pendingIds.push(task.id);
             }
           }
-          records[key].carried = [...new Set(pendingIds)].filter(id => {
-            return activeTasks().some(task => task.id === id) || currentAffairs.some(task => task.id === id);
-          });
+          records[key].carried = [...new Set(pendingIds)].filter(id =>
+            activeTasks().some(task => task.id === id)
+          );
         }
         saveRecords(records);
       }
@@ -748,17 +783,34 @@
         const item = document.createElement("article");
         item.className = `task-item ${completed ? "completed" : ""} ${carried ? "carried" : ""} ${task.revision ? "revision-task" : ""}`;
         item.dataset.taskId = task.id;
+        item.tabIndex = 0;
+        item.setAttribute("role", "checkbox");
+        item.setAttribute("aria-checked", String(completed));
+        item.setAttribute("aria-label", `${task.name}, ${completed ? "completed and locked" : "not completed"}`);
         item.innerHTML = `
-          <button class="task-check" type="button" aria-label="${completed ? "Mark incomplete" : "Mark complete"}" aria-pressed="${completed}">
+          <button class="task-check" type="button" aria-label="${completed ? "Completed and locked" : "Mark complete"}" aria-pressed="${completed}" ${completed ? 'title="Use Reset selected day to clear completed tasks"' : ""}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
           </button>
           <div>
             <div class="task-name">${task.name}</div>
             ${task.meta ? `<div class="task-meta">${task.meta}</div>` : ""}
           </div>
-          <span class="task-tag ${task.revision ? "revision" : carried ? "pending" : ""}">${carried ? "Pending" : task.tag}</span>
+          ${task.revision ? `<span class="task-tag revision">Revision</span>` : ""}
         `;
-        item.querySelector(".task-check").addEventListener("click", () => toggleTask(task.id));
+        const toggle = event => {
+          event.preventDefault();
+          event.stopPropagation();
+          toggleTask(task.id);
+        };
+        item.addEventListener("click", () => toggleTask(task.id));
+        item.querySelector(".task-check").addEventListener("click", toggle);
+        item.addEventListener("keydown", event => {
+          if (event.target.closest(".task-check")) return;
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            toggleTask(task.id);
+          }
+        });
         return item;
       }
 
@@ -767,6 +819,9 @@
         const key = dateKey(activeDate);
         if (!records[key]) records[key] = { checked: {}, carried: [], notes: "" };
         records[key].checked = records[key].checked || {};
+
+        if (records[key].checked[id]) return;
+
         const isCompleting = !records[key].checked[id];
         records[key].checked[id] = isCompleting;
         saveRecords(records);
@@ -785,7 +840,7 @@
 
       function showRewardIfComplete(records, key) {
         const state = records[key] || { checked: {} };
-        const required = activeTasks().concat(currentAffairs);
+        const required = activeTasks();
         const complete = required.every(task => Boolean(state.checked?.[task.id]));
         if (!complete || state.rewardShown) return;
 
@@ -851,7 +906,7 @@
           if (isSunday(date)) button.classList.add("sunday");
 
           if (state?.checked) {
-            const available = isSunday(date) ? tasks.concat(sundayTasks).concat(currentAffairs) : tasks.concat(currentAffairs);
+            const available = isSunday(date) ? sundayTasks : tasks;
             const completed = available.filter(task => state.checked[task.id]).length;
             if (available.length > 0 && completed === available.length) button.classList.add("complete");
           }
@@ -872,44 +927,43 @@
         const state = records[key] || { checked: {}, carried: [], notes: "" };
         const sunday = isSunday(activeDate);
         const studyTasks = activeTasks();
-        const total = studyTasks.length + currentAffairs.length;
-        const completed = [...studyTasks, ...currentAffairs].filter(task => state.checked?.[task.id]).length;
+        const total = studyTasks.length;
+        const completed = studyTasks.filter(task => state.checked?.[task.id]).length;
         const remaining = total - completed;
         const percent = total ? Math.round(completed / total * 100) : 0;
 
-        document.getElementById("dateKicker").textContent = key === todayKey ? "Today's plan" : "Study plan";
-        document.getElementById("dateTitle").textContent = activeDate.toLocaleDateString(undefined, {
-          weekday: "long", month: "long", day: "numeric"
-        });
+        document.getElementById("dateKicker").textContent = "Daily mission";
+        document.getElementById("dateTitle").textContent = sunday
+          ? "Sunday revision & MCQ practice"
+          : "Your daily Chhattisgarh Police 2027 checklist";
         document.getElementById("revisionBanner").classList.toggle("show", sunday);
-        document.getElementById("studyHeading").textContent = sunday ? "Revision checklist" : "Study checklist";
+        document.getElementById("studyHeading").textContent = sunday
+          ? "Sunday revision plan"
+          : "The 6 daily non-negotiables";
 
         const pendingStrip = document.getElementById("pendingStrip");
         pendingStrip.classList.toggle("done", remaining === 0);
+        const missed = key === todayKey ? countMissedTasks(records) : 0;
         document.getElementById("pendingText").textContent =
           remaining === 0 ? "Everything completed. Excellent work!" :
-          remaining === 1 ? "1 task is pending" : `${remaining} tasks are pending`;
+          missed > 0 ? `${remaining} tasks left • ${missed} missed in the past 14 days` :
+          remaining === 1 ? "1 task left" : `${remaining} tasks left`;
         document.getElementById("reviewPendingBtn").textContent =
-          state.carried?.length ? `${state.carried.length} carried over` : "Keep going";
+          state.carried?.length ? "Review carried tasks" : "Jump to task";
 
         document.getElementById("progressPill").textContent = `${completed} / ${total}`;
         document.getElementById("progressPill").classList.toggle("complete", remaining === 0);
         document.getElementById("progressRing").style.setProperty("--progress", `${percent * 3.6}deg`);
         document.getElementById("ringLabel").textContent = `${percent}%`;
-        document.getElementById("profileValue").textContent = `${completed} of ${total} done`;
+        const streak = calculateStreak(records);
+        document.getElementById("profileValue").textContent = `${completed} of ${total} done • ${streak} day streak`;
 
         const studyRemaining = studyTasks.filter(task => !state.checked?.[task.id]).length;
-        const caRemaining = currentAffairs.filter(task => !state.checked?.[task.id]).length;
         document.getElementById("studyCount").textContent = `${studyRemaining} remaining`;
-        document.getElementById("caCount").textContent = `${caRemaining} remaining`;
 
         const studyList = document.getElementById("studyList");
         studyList.innerHTML = "";
         studyTasks.forEach(task => studyList.appendChild(renderTask(task)));
-
-        const caList = document.getElementById("caList");
-        caList.innerHTML = "";
-        currentAffairs.forEach(task => caList.appendChild(renderTask(task)));
 
         document.getElementById("notesArea").value = state.notes || "";
         renderCalendar();
@@ -987,7 +1041,9 @@
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+        navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
+          .then(registration => registration.update())
+          .catch(() => {});
       });
     }
   </script>
