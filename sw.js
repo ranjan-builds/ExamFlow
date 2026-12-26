@@ -1,4 +1,4 @@
-const CACHE_NAME = "examflow-v3";
+const CACHE_NAME = "examflow-v4";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -63,5 +63,16 @@ self.addEventListener("fetch", event => {
         return undefined;
       });
     })
+  );
+});
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true })
+      .then(clients => {
+        if (clients.length) return clients[0].focus();
+        return self.clients.openWindow("./");
+      })
   );
 });

@@ -418,6 +418,139 @@ remove separate current affairs styles    .notes-panel { overflow: hidden; }
       font-weight: 700;
     }
     .quick-actions button:hover { background: #f2f2ef; }
+    .analytics-panel {
+      margin: 0 18px 18px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fffefa;
+      overflow: hidden;
+    }
+    .analytics-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 52px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .analytics-head h2 { margin: 0; font-size: 13px; }
+    .focus-btn {
+      height: 32px;
+      border: 1px solid #27272a;
+      border-radius: 9px;
+      background: #27272a;
+      color: #fff;
+      padding: 0 10px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: 1.25fr .75fr;
+      gap: 12px;
+      padding: 12px;
+    }
+    .consistency-chart {
+      min-height: 150px;
+      display: flex;
+      align-items: end;
+      gap: 8px;
+      border-bottom: 1px solid var(--line);
+      padding: 12px 6px 24px;
+      position: relative;
+    }
+    .chart-column {
+      flex: 1;
+      min-width: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: end;
+      height: 112px;
+      position: relative;
+    }
+    .chart-bar {
+      width: 100%;
+      max-width: 26px;
+      min-height: 4px;
+      border-radius: 6px 6px 2px 2px;
+      background: #dfeae3;
+      transition: height .25s ease;
+    }
+    .chart-column.strong .chart-bar { background: var(--green); }
+    .chart-label {
+      position: absolute;
+      bottom: -20px;
+      color: var(--muted);
+      font-size: 9px;
+    }
+    .chart-value {
+      margin-bottom: 5px;
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 800;
+    }
+    .analytics-metrics {
+      display: grid;
+      gap: 8px;
+    }
+    .analytics-stat {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #f8f8f5;
+      padding: 9px;
+    }
+    .analytics-stat strong { display: block; font-size: 16px; }
+    .analytics-stat span { color: var(--muted); font-size: 9px; text-transform: uppercase; letter-spacing: .4px; }
+    .subject-insights {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .subject-row {
+      display: grid;
+      grid-template-columns: 92px 1fr 34px;
+      align-items: center;
+      gap: 7px;
+      font-size: 10px;
+    }
+    .subject-track {
+      height: 7px;
+      border-radius: 999px;
+      background: #eeeeea;
+      overflow: hidden;
+    }
+    .subject-fill { height: 100%; border-radius: 999px; background: var(--green); }
+    .subject-row.weak .subject-fill { background: var(--orange); }
+    .subject-row strong { text-align: right; }
+    .notification-settings {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+    }
+    .notification-settings label { font-size: 10px; color: var(--muted); }
+    .notification-settings input[type="time"] {
+      width: 92px;
+      height: 30px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      padding: 0 5px;
+    }
+    .notification-row {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
 
     .reward-overlay {
       position: fixed;
@@ -510,6 +643,9 @@ remove separate current affairs styles    .notes-panel { overflow: hidden; }
       .task-list { grid-template-columns: 1fr; padding-left: 12px; padding-right: 12px; }
       .task-item { grid-template-columns: 34px minmax(0, 1fr) auto; min-height: 68px; }
       .task-tag { display: inline-block; }
+      .analytics-panel { margin-left: 12px; margin-right: 12px; }
+      .analytics-grid { grid-template-columns: 1fr; }
+      .subject-insights { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -600,6 +736,24 @@ remove separate current affairs styles    .notes-panel { overflow: hidden; }
       </div>
       <div class="task-list" id="studyList"></div>
 
+      <section class="analytics-panel" aria-label="Study analytics">
+        <div class="analytics-head">
+          <h2>7-day study analytics</h2>
+          <button class="focus-btn" id="focusBtn" type="button">Start 25 min session</button>
+        </div>
+        <div class="analytics-grid">
+          <div>
+            <div class="consistency-chart" id="consistencyChart" aria-label="Last seven days consistency"></div>
+          </div>
+          <div class="analytics-metrics">
+            <div class="analytics-stat"><strong id="weeklyHours">0h</strong><span>Weekly study time</span></div>
+            <div class="analytics-stat"><strong id="weeklyCompletion">0%</strong><span>Average completion</span></div>
+            <div class="analytics-stat"><strong id="analyticsStreak">0 days</strong><span>Current streak</span></div>
+          </div>
+          <div class="subject-insights" id="subjectInsights"></div>
+        </div>
+      </section>
+
     </section>
 
     <aside class="panel notes-panel">
@@ -611,6 +765,21 @@ remove separate current affairs styles    .notes-panel { overflow: hidden; }
       <div class="quick-actions">
         <button type="button" id="todayFocusBtn">+ Add today's top priority</button>
         <button type="button" id="clearNotesBtn">Clear selected day's notes</button>
+        <div class="notification-settings" id="notificationSettings">
+          <div>
+            <strong style="display:block;font-size:12px;">Smart reminders</strong>
+            <label>While ExamFlow is open</label>
+          </div>
+          <button type="button" id="enableNotificationsBtn">Enable</button>
+          <div class="notification-row">
+            <label for="morningTime">Morning</label>
+            <input type="time" id="morningTime" value="07:30" />
+          </div>
+          <div class="notification-row">
+            <label for="eveningTime">Evening review</label>
+            <input type="time" id="eveningTime" value="20:00" />
+          </div>
+        </div>
       </div>
     </aside>
   </main>
@@ -631,6 +800,8 @@ remove separate current affairs styles    .notes-panel { overflow: hidden; }
   <script>
     (() => {
       const RECORDS_KEY = "examflow_records_v3";
+      const STUDY_LOG_KEY = "examflow_study_log_v1";
+      const NOTIFICATION_KEY = "examflow_notification_settings_v1";
       const today = new Date();
       const todayKey = dateKey(today);
       let activeDate = new Date(today);
@@ -744,6 +915,86 @@ remove separate current affairs styles    .notes-panel { overflow: hidden; }
       }
 
       function allTasks() { return tasks.concat(sundayTasks); }
+
+      function loadStudyLog() {
+        try { return JSON.parse(localStorage.getItem(STUDY_LOG_KEY)) || {}; }
+        catch (_) { return {}; }
+      }
+
+      function saveStudyLog(log) {
+        localStorage.setItem(STUDY_LOG_KEY, JSON.stringify(log));
+      }
+
+      function addStudyMinutes(minutes) {
+        const log = loadStudyLog();
+        const key = dateKey(activeDate);
+        log[key] = (Number(log[key]) || 0) + minutes;
+        saveStudyLog(log);
+      }
+
+      function renderAnalytics() {
+        const records = loadRecords();
+        const log = loadStudyLog();
+        const chart = document.getElementById("consistencyChart");
+        const subjectInsights = document.getElementById("subjectInsights");
+        chart.innerHTML = "";
+        subjectInsights.innerHTML = "";
+
+        let completionTotal = 0;
+        let weeklyMinutes = 0;
+        for (let offset = 6; offset >= 0; offset--) {
+          const date = shiftDate(today, -offset);
+          const key = dateKey(date);
+          const state = records[key] || { checked: {} };
+          const required = isSunday(date) ? sundayTasks : tasks;
+          const completed = required.filter(task => state.checked?.[task.id]).length;
+          const percent = required.length ? Math.round(completed / required.length * 100) : 0;
+          completionTotal += percent;
+          weeklyMinutes += Number(log[key]) || 0;
+
+          const column = document.createElement("div");
+          column.className = `chart-column ${percent >= 70 ? "strong" : ""}`;
+          column.innerHTML = `
+            <span class="chart-value">${percent}%</span>
+            <div class="chart-bar" style="height:${Math.max(4, percent * 1)}px"></div>
+            <span class="chart-label">${date.toLocaleDateString(undefined, { weekday: "narrow" })}</span>
+          `;
+          chart.appendChild(column);
+        }
+
+        const completion = Math.round(completionTotal / 7);
+        document.getElementById("weeklyHours").textContent =
+          weeklyMinutes >= 60 ? `${(weeklyMinutes / 60).toFixed(1)}h` : `${weeklyMinutes}m`;
+        document.getElementById("weeklyCompletion").textContent = `${completion}%`;
+        document.getElementById("analyticsStreak").textContent = `${calculateStreak(records)} days`;
+
+        const requiredSubjects = tasks;
+        const subjectStats = requiredSubjects.map(subject => {
+          let completed = 0;
+          let missed = 0;
+          for (let offset = 0; offset < 14; offset++) {
+            const date = shiftDate(today, -offset);
+            const state = records[dateKey(date)];
+            if (!state?.checked) continue;
+            if (state.checked[subject.id]) completed++;
+            else missed++;
+          }
+          const opportunities = completed + missed;
+          const percent = opportunities ? Math.round(completed / opportunities * 100) : 0;
+          return { name: subject.name, percent, missed };
+        }).sort((a, b) => a.percent - b.percent);
+
+        subjectStats.forEach(subject => {
+          const row = document.createElement("div");
+          row.className = `subject-row ${subject.percent < 60 ? "weak" : ""}`;
+          row.innerHTML = `
+            <span>${subject.name}</span>
+            <div class="subject-track"><div class="subject-fill" style="width:${subject.percent}%"></div></div>
+            <strong>${subject.percent}%</strong>
+          `;
+          subjectInsights.appendChild(row);
+        });
+      }
 
       function ensureCarryForward() {
         const records = loadRecords();
@@ -960,6 +1211,7 @@ remove separate current affairs styles    .notes-panel { overflow: hidden; }
 
         document.getElementById("notesArea").value = state.notes || "";
         renderCalendar();
+        renderAnalytics();
       }
 
       document.getElementById("prevMonth").addEventListener("click", () => {
@@ -1009,6 +1261,177 @@ remove separate current affairs styles    .notes-panel { overflow: hidden; }
         saveRecords(records);
         render();
       });
+
+      let focusTimer = null;
+      let focusSeconds = 25 * 60;
+      let focusStartedAt = null;
+
+      function updateFocusButton() {
+        const button = document.getElementById("focusBtn");
+        if (focusTimer) {
+          const minutes = Math.floor(focusSeconds / 60);
+          const seconds = String(focusSeconds % 60).padStart(2, "0");
+          button.textContent = `Stop session • ${minutes}:${seconds}`;
+        } else {
+          button.textContent = "Start 25 min session";
+        }
+      }
+
+      document.getElementById("focusBtn").addEventListener("click", () => {
+        const button = document.getElementById("focusBtn");
+        if (focusTimer) {
+          clearInterval(focusTimer);
+          const elapsedSeconds = Math.max(0, 25 * 60 - focusSeconds);
+          const elapsedMinutes = Math.floor(elapsedSeconds / 60);
+          if (elapsedMinutes > 0) {
+            addStudyMinutes(elapsedMinutes);
+            renderAnalytics();
+          }
+          focusTimer = null;
+          focusSeconds = 25 * 60;
+          focusStartedAt = null;
+          updateFocusButton();
+          return;
+        }
+
+        focusStartedAt = new Date();
+        focusTimer = setInterval(() => {
+          focusSeconds--;
+          if (focusSeconds <= 0) {
+            clearInterval(focusTimer);
+            focusTimer = null;
+            addStudyMinutes(25);
+            renderAnalytics();
+            focusSeconds = 25 * 60;
+            updateFocusButton();
+            showNotification("Focus session complete", "You studied for 25 minutes. Take a short break.");
+          } else {
+            updateFocusButton();
+          }
+        }, 1000);
+        updateFocusButton();
+      });
+
+      function loadNotificationSettings() {
+        try { return JSON.parse(localStorage.getItem(NOTIFICATION_KEY)) || {}; }
+        catch (_) { return {}; }
+      }
+
+      function saveNotificationSettings(settings) {
+        localStorage.setItem(NOTIFICATION_KEY, JSON.stringify(settings));
+      }
+
+      async function showNotification(title, body) {
+        if (!("Notification" in window) || Notification.permission !== "granted") return;
+        const options = {
+          body,
+          icon: "./favicons/android-chrome-192.png",
+          badge: "./favicons/favicon-32.png",
+          tag: "examflow-reminder"
+        };
+        try {
+          const registration = await navigator.serviceWorker?.ready;
+          if (registration) {
+            await registration.showNotification(title, options);
+          } else {
+            new Notification(title, options);
+          }
+        } catch (_) {}
+      }
+
+      function timeMatches(timeString) {
+        if (!timeString) return false;
+        const [hours, minutes] = timeString.split(":").map(Number);
+        const now = new Date();
+        return now.getHours() === hours && now.getMinutes() === minutes;
+      }
+
+      function notificationSent(key) {
+        const sent = loadNotificationSettings().sent || {};
+        return Boolean(sent[key]);
+      }
+
+      function markNotificationSent(key) {
+        const settings = loadNotificationSettings();
+        settings.sent = settings.sent || {};
+        settings.sent[key] = true;
+        saveNotificationSettings(settings);
+      }
+
+      function checkScheduledReminders() {
+        const settings = loadNotificationSettings();
+        if (!settings.enabled) return;
+        const todayReminderKey = dateKey(new Date());
+
+        if (timeMatches(settings.morning) && !notificationSent(`${todayReminderKey}-morning`)) {
+          showNotification("Good morning — start your study plan", "A short, focused session today is enough to keep your streak moving.");
+          markNotificationSent(`${todayReminderKey}-morning`);
+        }
+
+        if (timeMatches(settings.evening) && !notificationSent(`${todayReminderKey}-evening`)) {
+          const records = loadRecords();
+          const state = records[todayKey] || { checked: {} };
+          const required = activeTasks();
+          const remaining = required.filter(task => !state.checked?.[task.id]).length;
+          if (remaining > 0) {
+            showNotification("Evening review", `${remaining} study tasks remain. Clear one or reset tomorrow with no guilt.`);
+          } else {
+            showNotification("Daily goal complete", "Everything is complete. Review your notes before calling it a day.");
+          }
+          markNotificationSent(`${todayReminderKey}-evening`);
+        }
+      }
+
+      const savedNotificationSettings = loadNotificationSettings();
+      document.getElementById("morningTime").value = savedNotificationSettings.morning || "07:30";
+      document.getElementById("eveningTime").value = savedNotificationSettings.evening || "20:00";
+
+      function updateNotificationButton() {
+        const settings = loadNotificationSettings();
+        const button = document.getElementById("enableNotificationsBtn");
+        button.textContent = settings.enabled ? "Disable" : "Enable";
+      }
+
+      document.getElementById("morningTime").addEventListener("change", event => {
+        const settings = loadNotificationSettings();
+        settings.morning = event.target.value;
+        saveNotificationSettings(settings);
+      });
+
+      document.getElementById("eveningTime").addEventListener("change", event => {
+        const settings = loadNotificationSettings();
+        settings.evening = event.target.value;
+        saveNotificationSettings(settings);
+      });
+
+      document.getElementById("enableNotificationsBtn").addEventListener("click", async () => {
+        const settings = loadNotificationSettings();
+        if (settings.enabled) {
+          settings.enabled = false;
+          saveNotificationSettings(settings);
+          updateNotificationButton();
+          return;
+        }
+        if (!("Notification" in window) || !("serviceWorker" in navigator)) {
+          alert("Notifications are not supported by this browser.");
+          return;
+        }
+        const permission = await Notification.requestPermission();
+        if (permission !== "granted") {
+          alert("Notification permission was not granted.");
+          return;
+        }
+        settings.enabled = true;
+        settings.morning = document.getElementById("morningTime").value;
+        settings.evening = document.getElementById("eveningTime").value;
+        saveNotificationSettings(settings);
+        updateNotificationButton();
+        showNotification("ExamFlow reminders enabled", "Morning and evening reminders will appear while this app is open.");
+      });
+
+      updateNotificationButton();
+      setInterval(checkScheduledReminders, 30000);
+      checkScheduledReminders();
 
       document.getElementById("reviewPendingBtn").addEventListener("click", () => {
         const firstPending = document.querySelector(".task-item:not(.completed)");
